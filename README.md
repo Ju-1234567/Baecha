@@ -72,15 +72,15 @@ VS Code + Docker 로 실행하는 단계별 방법과 문제 해결은 **[docs/�
 ## 아키텍처
 
 ```
- [Streamlit 웹]   [모바일 웹 (Three.js)]        [가상 기사 시뮬레이터] ──POST /tracking/ping──┐
+ [Streamlit 웹]   [모바일 웹 (Three.js)]        [가상 기사 시뮬레이터] ──POST /tracking/ping   ──┐
        │                 │                                                                    ▼
        └──── REST /api/v1 ────▶  FastAPI (배정 기사 대조) ──XADD──▶ Redis Stream gps:stream ──┐
-                                   ▲                                                         │
-                                   └──── XREADGROUP (gps_stream_worker → 이탈 · 지연 판정) ◀─┘
-                                   │   │   │
-            PostgreSQL + PostGIS ◀─┘   │   └─▶ Redis 분산 락 (매칭 라운드)
-           (화물 · 기사 위치 · 감사 로그)   │
-                                       └─▶ Celery (Redis 브로커) ──▶ worker: 3D 빈패킹 비동기 계산
+                                   ▲                                                          │
+                                   └──── XREADGROUP (gps_stream_worker → 이탈 · 지연 판정)  ◀─┘
+                                        │     │     │
+                PostgreSQL + PostGIS ◀─┘     │     └─▶ Redis 분산 락 (매칭 라운드)
+           (화물 · 기사 위치 · 감사 로그)      │
+                                             └─▶ Celery (Redis 브로커) ──▶ worker: 3D 빈패킹 비동기 계산
 ```
 
 ### 3단계 하이브리드 매칭
@@ -116,7 +116,7 @@ VS Code + Docker 로 실행하는 단계별 방법과 문제 해결은 **[docs/�
 ## 폴더 구조
 
 ```
-수정본/  (b2b-logistics-saas)
+(b2b-logistics-saas)
 ├── .github/workflows/ci.yml   # CI: pyflakes · 점검 스크립트 (3.12/3.14) + docker compose 통합 점검
 ├── .env.example / .env        # 환경변수 템플릿 / 로컬 실제 값 (.env 는 git 제외)
 ├── docker-compose.yml         # db · redis · backend · worker · simulator · frontend
